@@ -397,13 +397,6 @@ footer{background:#070e20;padding:70px 5% 28px;}
 @media(max-width:500px){.fgrid{grid-template-columns:1fr;}.contact-methods{flex-direction:column;}}
 .counter{font-size:2rem;font-weight:900;color:var(--orange);margin:14px 0 6px;}
 
-/* PAGE LOADER */
-#loader{position:fixed;inset:0;background:#000;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s;}
-#loader.hide{opacity:0;visibility:hidden;}
-/* INTRO VIDEO (plays full-screen once per visit; if it can't start, the site simply shows) */
-#introVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:transparent;opacity:0;transition:opacity .4s;pointer-events:none;}
-#loader.video-on #introVideo{opacity:1;}
-
 /* STICKY QUOTE BTN */
 .sticky-quote{position:fixed;bottom:26px;left:26px;z-index:998;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;padding:14px 22px;border-radius:30px;font-weight:700;font-size:.85rem;text-decoration:none;box-shadow:0 6px 24px rgba(255,107,0,.4);display:flex;align-items:center;gap:8px;cursor:pointer;border:none;}
 .sticky-quote:hover{transform:translateY(-2px);}
@@ -624,19 +617,11 @@ button,input,select,textarea{max-width:100%}
 @font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:swap;src:url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/webfonts/fa-solid-900.woff2") format("woff2");}
 @font-face{font-family:"Font Awesome 6 Brands";font-style:normal;font-weight:400;font-display:swap;src:url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/webfonts/fa-brands-400.woff2") format("woff2");}
 </style>
+<link rel="stylesheet" href="/assets/css/webazi-motion.css"/>
 </head>
 <body>
 
 <div id="scrollBar"></div>
-
-<!-- LOADER -->
-<div id="loader" aria-hidden="true">
-  <video id="introVideo" muted playsinline autoplay preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1">
-    <source src="intro.mp4" type="video/mp4"/>
-    <source src="intro.webm" type="video/webm"/>
-  </video>
-</div>
-
 
 <!-- COOKIE BAR -->
 <div id="cookieBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid var(--border);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;z-index:9990;flex-wrap:wrap;gap:12px;">
@@ -722,6 +707,15 @@ button,input,select,textarea{max-width:100%}
     <div class="hero-bg"></div>
     <div class="hero-glow"></div>
     <div class="hero-glow2"></div>
+    <svg class="hero-motion-art" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="hero-orbit" cx="1120" cy="190" r="178"/>
+      <circle class="hero-orbit" cx="1120" cy="190" r="226"/>
+      <path class="hero-orbit" d="M0 610 C260 510 390 730 650 610 S1050 440 1440 570"/>
+      <circle class="hero-node" cx="1120" cy="12" r="5"/>
+      <circle class="hero-node" cx="944" cy="190" r="4"/>
+      <circle class="hero-node-cyan" cx="1120" cy="416" r="5"/>
+      <circle class="hero-node-cyan" cx="1346" cy="190" r="4"/>
+    </svg>
     <div class="hero-content">
       <div class="eyebrow"><i class="fas fa-map-marker-alt"></i> Parklands, Nairobi · Kenya</div>
       <h1>We Build Brands That <span>Stand Out Online</span></h1>
@@ -730,6 +724,7 @@ button,input,select,textarea{max-width:100%}
         <button class="btn-p" onclick="showPage('services')">Explore Services</button>
         <button class="btn-o" onclick="window.location.assign('/request')">Get Free Quote</button>
         <a href="https://portfolio.webazi.co.ke" target="_blank" rel="noopener noreferrer" class="btn-o" style="display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-briefcase"></i> Our Portfolio</a>
+        <button id="introPlayBtn" type="button" class="btn-o motion-intro-trigger" onclick="openIntroVideo()"><i class="fas fa-play" aria-hidden="true"></i> Watch Webazi Intro</button>
       </div>
       <div class="hero-stats" aria-label="Webazi service commitments">
         <div class="stat"><p class="stat-number">Kenya</p><p>Wide Service</p></div>
@@ -766,7 +761,34 @@ button,input,select,textarea{max-width:100%}
       <div class="card"><div class="card-icon"><i class="fas fa-paint-brush"></i></div><h3>Graphics Design</h3><p>Logo, business card, social templates and brand kit — up to 5 premium deliverables.</p><div class="card-price">From KES 12,000 one-time</div></div>
       <a class="card rental-service-card" href="/rental-management" style="text-decoration:none;color:inherit;"><div class="card-icon"><i class="fas fa-building-circle-check" aria-hidden="true"></i></div><h3>Rental Collection &amp; Property Management Systems</h3><p>Custom rental platforms for landlords and property managers, with tenant records, rent collection, M-Pesa, arrears, receipts, agreements, reporting and staff access controls.</p><span class="card-price">Explore custom system development <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
 
-      <div class="card"><div class="card-icon"><i class="fas fa-credit-card"></i></div><h3>M-Pesa Integration</h3><p>Safaricom Daraja STK Push, callback handling, payment confirmation and transaction testing.</p><div class="card-price">From KES 25,000</div></div>
+      <div class="card"><div class="card-icon"><i class="fas fa-credit-card"></i></div><h3>M-Pesa Integration</h3><p>Safaricom Daraja STK Push, callback handling, payment confirmation and transaction testing.</p>
+        <div class="mpesa-illustration" role="img" aria-label="Illustration of a generic mobile payment flow: order, payment prompt and confirmation.">
+          <svg viewBox="0 0 360 92" aria-hidden="true">
+            <rect class="phone-shell" x="8" y="7" width="42" height="78" rx="9"/>
+            <rect class="phone-screen" x="13" y="15" width="32" height="58" rx="4"/>
+            <circle cx="29" cy="78" r="2" fill="#FF9A3C"/>
+            <g class="flow-step" transform="translate(76 0)">
+              <circle cx="25" cy="35" r="18" fill="#FF6B00" opacity=".16"/>
+              <path d="M17 35h16M25 27v16" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">ORDER</text>
+            </g>
+            <path d="M125 35h24m-7-7 7 7-7 7" fill="none" stroke="#FF9A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="flow-step" transform="translate(154 0)">
+              <circle cx="25" cy="35" r="18" fill="#37C9E8" opacity=".18"/>
+              <rect x="18" y="25" width="14" height="20" rx="3" fill="none" stroke="#0D1B3E" stroke-width="2"/>
+              <path d="M21 30h8M21 35h8M21 40h5" stroke="#0D1B3E" stroke-width="1.5" stroke-linecap="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">PROMPT</text>
+            </g>
+            <path d="M203 35h24m-7-7 7 7-7 7" fill="none" stroke="#FF9A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="flow-step" transform="translate(232 0)">
+              <circle cx="25" cy="35" r="18" fill="#31C48D" opacity=".2"/>
+              <path d="m16 35 6 6 12-14" fill="none" stroke="#13845E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">CONFIRMED</text>
+            </g>
+          </svg>
+          <span class="flow-caption">Illustrative payment journey — not a live transaction or Safaricom interface.</span>
+        </div>
+        <div class="card-price">From KES 25,000</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-bullhorn"></i></div><h3>Digital Strategy</h3><p>Email campaigns, Google Ads setup, content strategy and analytics reporting.</p><div class="card-price">From KES 15,000 / month</div></div>
     </div>
     <div style="text-align:center;margin-top:36px;"><button class="btn-p" onclick="showPage('services')">View All Services <i class="fas fa-arrow-right"></i></button></div>
@@ -780,6 +802,7 @@ button,input,select,textarea{max-width:100%}
       <p class="sec-sub">A structured, transparent workflow from brief to launch.</p>
     </div>
     <div class="process-grid">
+      <svg class="process-route" viewBox="0 0 1000 126" preserveAspectRatio="none" aria-hidden="true"><path class="process-route-line" d="M125 63 H875"/></svg>
       <div class="pstep"><div class="pnum">1</div><h3>Discovery</h3><p>We learn your goals, audience and competitive landscape before anything else.</p></div>
       <div class="pstep"><div class="pnum">2</div><h3>Design</h3><p>Wireframes and mockups shared for your approval before development begins.</p></div>
       <div class="pstep"><div class="pnum">3</div><h3>Build</h3><p>Clean, efficient code brings your approved design to life — fast and scalable.</p></div>
@@ -846,7 +869,34 @@ button,input,select,textarea{max-width:100%}
       <div class="card"><div class="card-icon"><i class="fas fa-search-dollar"></i></div><h3>SEO Optimisation</h3><p>Keyword research, technical SEO, on-page optimisation, Search Console monitoring and monthly reporting.</p><div class="card-price">From KES 15,000 / month</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-share-alt"></i></div><h3>Social Media Management</h3><p>Monthly content planning, branded posts, publishing, community engagement and performance reports.</p><div class="card-price">From KES 15,000 / month</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-paint-brush"></i></div><h3>Graphics & Brand Design</h3><p>Logo, business card, social profile images and brand guide, plus template and flyer design options.</p><div class="card-price">From KES 12,000 one-time</div></div>
-      <div class="card"><div class="card-icon"><i class="fas fa-credit-card"></i></div><h3>M-Pesa Integration</h3><p>Safaricom Daraja STK Push, callback handling, payment confirmation and transaction testing.</p><div class="card-price">From KES 25,000</div></div>
+      <div class="card"><div class="card-icon"><i class="fas fa-credit-card"></i></div><h3>M-Pesa Integration</h3><p>Safaricom Daraja STK Push, callback handling, payment confirmation and transaction testing.</p>
+        <div class="mpesa-illustration" role="img" aria-label="Illustration of a generic mobile payment flow: order, payment prompt and confirmation.">
+          <svg viewBox="0 0 360 92" aria-hidden="true">
+            <rect class="phone-shell" x="8" y="7" width="42" height="78" rx="9"/>
+            <rect class="phone-screen" x="13" y="15" width="32" height="58" rx="4"/>
+            <circle cx="29" cy="78" r="2" fill="#FF9A3C"/>
+            <g class="flow-step" transform="translate(76 0)">
+              <circle cx="25" cy="35" r="18" fill="#FF6B00" opacity=".16"/>
+              <path d="M17 35h16M25 27v16" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">ORDER</text>
+            </g>
+            <path d="M125 35h24m-7-7 7 7-7 7" fill="none" stroke="#FF9A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="flow-step" transform="translate(154 0)">
+              <circle cx="25" cy="35" r="18" fill="#37C9E8" opacity=".18"/>
+              <rect x="18" y="25" width="14" height="20" rx="3" fill="none" stroke="#0D1B3E" stroke-width="2"/>
+              <path d="M21 30h8M21 35h8M21 40h5" stroke="#0D1B3E" stroke-width="1.5" stroke-linecap="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">PROMPT</text>
+            </g>
+            <path d="M203 35h24m-7-7 7 7-7 7" fill="none" stroke="#FF9A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="flow-step" transform="translate(232 0)">
+              <circle cx="25" cy="35" r="18" fill="#31C48D" opacity=".2"/>
+              <path d="m16 35 6 6 12-14" fill="none" stroke="#13845E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <text class="flow-label" x="25" y="69" text-anchor="middle">CONFIRMED</text>
+            </g>
+          </svg>
+          <span class="flow-caption">Illustrative payment journey — not a live transaction or Safaricom interface.</span>
+        </div>
+        <div class="card-price">From KES 25,000</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-bullhorn"></i></div><h3>Digital Marketing Strategy</h3><p>Campaign planning, Google Ads setup, content strategy and analytics reporting tailored to your audience. Ad spend is separate.</p><div class="card-price">From KES 15,000 / month</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-shopping-cart"></i></div><h3>E-Commerce Development</h3><p>Full online store with product listings, cart, M-Pesa & card checkout, and order management system.</p><div class="card-price">From KES 80,000</div></div>
       <div class="card"><div class="card-icon"><i class="fas fa-envelope"></i></div><h3>Email Marketing</h3><p>Branded email campaigns, automated sequences, list management and performance tracking.</p><div class="card-price">KES 8,000 / month</div></div>
@@ -1016,12 +1066,12 @@ button,input,select,textarea{max-width:100%}
       <h2 class="sec-title">Frequently Asked Questions</h2>
     </div>
     <div class="fwrap">
-      <div class="fi"><div class="fq">How long does it take to build a website? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Starter (1 page): 2–5 days. Business (5 pages): 7 days. Professional (15 pages): 10 days. Enterprise: up to 14 days.</div></div>
-      <div class="fi"><div class="fq">Do you provide domain and hosting? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Domain and hosting are not included but we guide you through purchasing them at cost price. We recommend Namecheap or Hostinger.</div></div>
-      <div class="fi"><div class="fq">Will my website work on mobile phones? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Yes — every website we build is fully responsive and tested on Android, iPhone, tablets and desktop.</div></div>
-      <div class="fi"><div class="fq">Can you integrate M-Pesa on my website? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Yes — we offer Daraja STK Push integration. You'll need a registered Safaricom Daraja account (we guide you through setup).</div></div>
-      <div class="fi"><div class="fq">How many revisions are included? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Starter: 1 revision. Business: 2. Professional: 3. Additional revisions are KES 2,000 per round.</div></div>
-      <div class="fi"><div class="fq">Do you offer social media separately? <i class="fas fa-chevron-down"></i></div><div class="fanswer">Yes — standalone social media starts at KES 15,000/month. Minimum 3-month commitment applies.</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-1" aria-expanded="false" aria-controls="faq-panel-1">How long does it take to build a website? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-1" role="region" aria-labelledby="faq-trigger-1">Starter (1 page): 2–5 days. Business (5 pages): 7 days. Professional (15 pages): 10 days. Enterprise: up to 14 days.</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-2" aria-expanded="false" aria-controls="faq-panel-2">Do you provide domain and hosting? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-2" role="region" aria-labelledby="faq-trigger-2">Domain and hosting are not included but we guide you through purchasing them at cost price. We recommend Namecheap or Hostinger.</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-3" aria-expanded="false" aria-controls="faq-panel-3">Will my website work on mobile phones? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-3" role="region" aria-labelledby="faq-trigger-3">Yes — every website we build is fully responsive and tested on Android, iPhone, tablets and desktop.</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-4" aria-expanded="false" aria-controls="faq-panel-4">Can you integrate M-Pesa on my website? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-4" role="region" aria-labelledby="faq-trigger-4">Yes — we offer Daraja STK Push integration. You'll need a registered Safaricom Daraja account (we guide you through setup).</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-5" aria-expanded="false" aria-controls="faq-panel-5">How many revisions are included? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-5" role="region" aria-labelledby="faq-trigger-5">Starter: 1 revision. Business: 2. Professional: 3. Additional revisions are KES 2,000 per round.</div></div>
+      <div class="fi"><button type="button" class="fq" id="faq-trigger-6" aria-expanded="false" aria-controls="faq-panel-6">Do you offer social media separately? <i class="fas fa-chevron-down"></i></button><div class="fanswer" id="faq-panel-6" role="region" aria-labelledby="faq-trigger-6">Yes — standalone social media starts at KES 15,000/month. Minimum 3-month commitment applies.</div></div>
     </div>
   </section>
 </div>
@@ -1038,21 +1088,21 @@ button,input,select,textarea{max-width:100%}
     <!-- CONTACT METHOD CHOOSER -->
     <div style="max-width:800px;margin:0 auto;">
       <div class="contact-methods">
-        <div class="cm-btn" onclick="showContact('email')" id="cm-email">
+        <button type="button" class="cm-btn" onclick="showContact('email')" id="cm-email">
           <i class="fas fa-envelope"></i>
           <span>Email Us</span>
           <small>Send a message</small>
-        </div>
-        <div class="cm-btn" onclick="showContact('whatsapp')" id="cm-whatsapp">
+        </button>
+        <button type="button" class="cm-btn" onclick="showContact('whatsapp')" id="cm-whatsapp">
           <i class="fas fa-comment-dots"></i>
           <span>Request Form</span>
           <small>Send project details</small>
-        </div>
-        <div class="cm-btn" onclick="showContact('call')" id="cm-call">
+        </button>
+        <button type="button" class="cm-btn" onclick="showContact('call')" id="cm-call">
           <i class="fas fa-phone"></i>
           <span>Call Us</span>
           <small>Speak directly</small>
-        </div>
+        </button>
       </div>
 
       <!-- EMAIL PANEL -->
@@ -1078,7 +1128,8 @@ button,input,select,textarea{max-width:100%}
           </select>
         </div>
         <div class="fg"><label>Your Message</label><textarea id="e-msg" placeholder="Tell us about your project..."></textarea></div>
-        <button class="btn-p" onclick="sendEmail()" style="width:100%;border:none;">Send Email</button>
+        <button class="btn-p" type="button" onclick="sendEmail()" style="width:100%;border:none;">Send Email</button>
+        <p id="emailStatus" class="form-status" role="status" aria-live="polite"></p>
       </div>
 
       <!-- PUBLIC REQUEST PANEL -->
@@ -1288,6 +1339,7 @@ button,input,select,textarea{max-width:100%}
           <p style="font-size:.82rem;color:var(--sub);margin-bottom:4px;">Service: <strong id="trService" style="color:var(--text);"></strong></p>
           <p style="font-size:.82rem;color:var(--sub);margin-bottom:16px;">Status: <strong id="trStatus" style="color:var(--orange);"></strong></p>
           <div class="tstep">
+            <div class="tracker-progress" aria-hidden="true"><span id="trackerProgressFill"></span></div>
             <div id="ts1"><i class="fas fa-clipboard-check"></i><br/>Received</div>
             <div id="ts2"><i class="fas fa-cog"></i><br/>In Progress</div>
             <div id="ts3"><i class="fas fa-eye"></i><br/>Review</div>
@@ -1432,7 +1484,7 @@ button,input,select,textarea{max-width:100%}
 <button class="sticky-quote" onclick="window.location.assign('/request')"><i class="fas fa-paper-plane"></i> Get a Quote</button>
 
 <!-- Back to Top -->
-<button class="back-top" type="button" aria-label="Back to top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+<button class="back-top" type="button" aria-label="Back to top" id="backTop" onclick="window.scrollTo({top:0,behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})"><i class="fas fa-arrow-up"></i></button>
 
 <!-- WhatsApp Popup -->
 <div class="wa-popup" id="waPopup">
@@ -1478,7 +1530,7 @@ function getSupabaseClient(){
 function showPage(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const pg = document.getElementById('page-'+id);
-  if(pg){pg.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); requestAnimationFrame(refreshScrollMetrics);}
+  if(pg){pg.classList.add('active'); window.scrollTo({top:0,behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); requestAnimationFrame(refreshScrollMetrics);}
   document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
   const na = document.getElementById('n-'+id);
   if(na) na.classList.add('active');
@@ -1525,11 +1577,22 @@ function switchPTab(tab,btn,e){
 
 // ── FAQ ──
 document.querySelectorAll('.fq').forEach(q=>{
+  q.setAttribute('aria-expanded','false');
   q.addEventListener('click',()=>{
-    const a=q.nextElementSibling,icon=q.querySelector('i'),open=a&&a.style.display==='block';
-    document.querySelectorAll('.fanswer').forEach(x=>x.style.display='none');
-    document.querySelectorAll('.fq i').forEach(x=>x.style.transform='');
-    if(!open){a.style.display='block';icon.style.transform='rotate(180deg)';}
+    const panel=q.nextElementSibling,open=q.getAttribute('aria-expanded')==='true';
+    document.querySelectorAll('.fq').forEach(other=>{
+      const otherPanel=other.nextElementSibling;
+      if(other!==q&&otherPanel){other.setAttribute('aria-expanded','false');otherPanel.hidden=true;otherPanel.style.height='';otherPanel.style.opacity='';}
+    });
+    if(open){
+      q.setAttribute('aria-expanded','false');
+      if(panel){panel.hidden=true;panel.style.height='';panel.style.opacity='';}
+    }else{
+      q.setAttribute('aria-expanded','true');
+      if(panel){panel.hidden=false;if(window.webaziAnimateFaq)window.webaziAnimateFaq(panel);}
+    }
+    document.querySelectorAll('.fq i').forEach(icon=>icon.style.transform='');
+    const icon=q.querySelector('i');if(icon&&!open)icon.style.transform='rotate(180deg)';
   });
 });
 
@@ -1596,58 +1659,6 @@ document.querySelectorAll('.ptab').forEach(t=>{
   });
 });
 
-// ── SCROLL REVEAL ──
-const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='translateY(0)';}},{threshold:.1}));
-document.querySelectorAll('.card,.pstep,.tc,.bc,.vc,.gc,.price-card').forEach(el=>{
-  el.style.opacity=0;el.style.transform='translateY(20px)';el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el);
-});
-// ── LOADER ──
-// Play the complete intro once per visit. Only skip for accessibility/data-saver
-// preferences or when playback genuinely cannot start.
-(function(){
-  var loader=document.getElementById('loader'),v=document.getElementById('introVideo');
-  var done=false,started=false,startTimer;
-  function finish(){
-    if(done)return;
-    done=true;
-    clearTimeout(startTimer);
-    try{sessionStorage.setItem('wbzIntro','1');}catch(e){}
-    loader.classList.add('hide');
-    if(v){try{v.pause();}catch(e){}}
-  }
-  function classic(){
-    if(v)v.remove();
-    finish();
-  }
-  var seen=false;
-  try{seen=sessionStorage.getItem('wbzIntro')==='1';}catch(e){}
-  var connection=navigator.connection||{};
-  var skipVideo=seen||!v||
-    (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||
-    connection.saveData||/(^|-)2g$/.test(connection.effectiveType||'');
-  if(skipVideo){classic();return;}
-
-  function fallback(){
-    if(started||done)return;
-    classic();
-  }
-  function onPlaying(){
-    if(started||done)return;
-    started=true;
-    clearTimeout(startTimer);
-    loader.classList.add('video-on');
-  }
-
-  // Give mobile networks enough time to fetch and start the small intro file.
-  startTimer=setTimeout(fallback,8000);
-  v.addEventListener('playing',onPlaying,{once:true});
-  v.addEventListener('ended',finish,{once:true});
-  v.addEventListener('error',fallback,{once:true});
-
-  var playPromise=v.play();
-  if(playPromise&&playPromise.catch)playPromise.catch(fallback);
-  if(!v.paused&&v.readyState>=3)onPlaying();
-})();
  
 // ── BACK TO TOP + WA POPUP TRIGGER ──
 window.addEventListener('scroll',()=>{
@@ -1690,6 +1701,10 @@ async function trackProject(){
     steps.forEach((id,i)=>{
       document.getElementById(id).classList.toggle('active',i<=si);
     });
+    const trackerProgress=document.getElementById('trackerProgressFill');
+    const trackerPercent=(si/3)*100;
+    if(window.webaziAnimateTracker)window.webaziAnimateTracker(trackerPercent);
+    else if(trackerProgress)trackerProgress.style.width=trackerPercent+'%';
     document.getElementById('trContent').style.display='block';
   }catch(e){
     document.getElementById('trLoading').style.display='none';
@@ -1740,7 +1755,7 @@ function declineCookie(){
 // ── BLOG NAVIGATION ──
 function showBlog(id){
   showPage(id);
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 
 // ── SCROLL PROGRESS BAR ──
@@ -1821,6 +1836,39 @@ function sendCalcQuote(){
 // Keep the calculator's first render aligned with the five-page Business package.
 updateCalc();
 
+// Resolve a direct hash link before enabling the single-page layout.
+const initialPageMatch=window.location.hash.match(/^#page-([a-z0-9-]+)$/i);
+if(initialPageMatch&&document.getElementById('page-'+initialPageMatch[1])){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+initialPageMatch[1]).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  const initialNav=document.getElementById('n-'+initialPageMatch[1]);
+  if(initialNav)initialNav.classList.add('active');
+}
+// Apply the single-page navigation only after the original site script is fully ready.
+// If any earlier script fails, the CSS fallback keeps all page panels and information visible.
+document.querySelectorAll('.fq').forEach(q=>{
+  q.setAttribute('aria-expanded','false');
+  const panel=q.nextElementSibling;
+  if(panel) panel.hidden=true;
+});
+document.documentElement.classList.add('js-ready');
+
 </script>
+<dialog id="introDialog" class="intro-dialog" aria-labelledby="introDialogTitle">
+  <div class="intro-dialog-inner">
+    <div class="intro-dialog-head">
+      <h2 id="introDialogTitle">Webazi Digital Solutions — Introduction</h2>
+      <button type="button" class="intro-dialog-close" aria-label="Close introduction video" onclick="closeIntroVideo()"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <video id="introVideo" controls playsinline preload="none" aria-label="Webazi Digital Solutions introduction">
+      <source src="/intro.mp4" type="video/mp4"/>
+      <source src="/intro.webm" type="video/webm"/>
+    </video>
+    <p class="intro-dialog-note" id="introVideoStatus" role="status" aria-live="polite">The video loads only when opened. Press play when ready.</p>
+  </div>
+</dialog>
+
+<script src="/assets/js/webazi-motion.js" defer></script>
 </body>
 </html>

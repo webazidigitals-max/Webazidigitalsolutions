@@ -124,6 +124,18 @@ for (const file of allPublicHtml) {
 }
 
 const homepage = await readFile(join(output, 'index.html'), 'utf8').catch(() => '');
+const motionCss = await readFile(join(output, 'assets/css/webazi-motion.css'), 'utf8').catch(() => '');
+const motionJs = await readFile(join(output, 'assets/js/webazi-motion.js'), 'utf8').catch(() => '');
+if (!motionCss) errors.push('The Webazi motion stylesheet is missing from production output.');
+if (!motionJs) errors.push('The Webazi motion controller is missing from production output.');
+if (motionCss && !motionCss.includes('prefers-reduced-motion:reduce')) errors.push('Motion stylesheet must respect prefers-reduced-motion.');
+if (motionCss && !motionCss.includes('html:not(.js-ready) .page')) errors.push('No-JavaScript fallback must keep public page content visible.');
+if (motionJs && !motionJs.includes('document.startViewTransition')) errors.push('Motion controller must provide View Transitions with a fallback.');
+if (motionJs && !motionJs.includes("const VERSION = '3.15.1'")) errors.push('GSAP must be pinned to an exact version.');
+if (/<video\b[^>]*\bautoplay/i.test(homepage)) errors.push('The intro video must never autoplay.');
+if (/preload=["']auto["']/i.test(homepage)) errors.push('The intro video must not preload automatically.');
+if (!/id=["']introVideo["'][^>]*preload=["']none["']/i.test(homepage)) errors.push('The optional intro video must use preload=none.');
+if (!homepage.includes("document.documentElement.classList.add('js-ready')")) errors.push('The page system must enable hidden page panels only after the original site script is ready.');
 for (const staleLabel of ['Open WhatsApp Chat', 'Request Call Back via WhatsApp', 'Confirm Booking via WhatsApp', 'Chat with us on WhatsApp', 'Chat on WhatsApp']) {
   if (homepage.includes(staleLabel)) errors.push(`index.html: outdated contact CTA label remains: ${staleLabel}.`);
 }
