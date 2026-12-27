@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en-KE" data-theme="dark">
 <head>
+<script>
+  document.documentElement.classList.add('js-booting');
+  window.setTimeout(function(){
+    if(!document.documentElement.classList.contains('js-ready')) document.documentElement.classList.remove('js-booting');
+  },3000);
+</script>
 <meta charset="UTF-8"/>
 <meta name="description" content="Webazi Digital Solutions in Parklands, Nairobi provides web design, SEO, digital marketing and graphic design for businesses across Kenya."/>
 <link rel="canonical" href="https://www.webazi.co.ke/"/>
@@ -1853,6 +1859,7 @@ document.querySelectorAll('.fq').forEach(q=>{
   if(panel) panel.hidden=true;
 });
 document.documentElement.classList.add('js-ready');
+document.documentElement.classList.remove('js-booting');
 
 </script>
 <dialog id="introDialog" class="intro-dialog" aria-labelledby="introDialogTitle">
