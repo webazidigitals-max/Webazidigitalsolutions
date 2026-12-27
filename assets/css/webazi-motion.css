@@ -6,22 +6,22 @@
 
 /* Progressive enhancement: without JavaScript, expose every page, pricing category,
    FAQ answer and contact method instead of hiding usable information. */
-html:not(.js-ready) .page{display:block!important;}
+html:not(.js-ready):not(.js-booting) .page{display:block!important;}
 html.js-ready .page{display:none;}
 html.js-ready .page.active{display:block;}
-html:not(.js-ready) .tp{display:block!important;}
+html:not(.js-ready):not(.js-booting) .tp{display:block!important;}
 html.js-ready .tp{display:none;}
 html.js-ready .tp.active{display:block;}
-html:not(.js-ready) .contact-panel{display:block!important;}
+html:not(.js-ready):not(.js-booting) .contact-panel{display:block!important;}
 html.js-ready .contact-panel{display:none;}
 html.js-ready .contact-panel.show{display:block;}
-html:not(.js-ready) .fanswer{display:block!important;}
+html:not(.js-ready):not(.js-booting) .fanswer{display:block!important;}
 html.js-ready .fanswer[hidden]{display:none!important;}
 html.js-ready .fanswer:not([hidden]){display:block;}
 @media(max-width:1130px){
-  html:not(.js-ready) .nav-inner{height:auto;min-height:68px;flex-wrap:wrap;padding-block:10px;}
-  html:not(.js-ready) .nav-links{display:flex!important;order:3;width:100%;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 0;}
-  html:not(.js-ready) .hamburger{display:none!important;}
+  html:not(.js-ready):not(.js-booting) .nav-inner{height:auto;min-height:68px;flex-wrap:wrap;padding-block:10px;}
+  html:not(.js-ready):not(.js-booting) .nav-links{display:flex!important;order:3;width:100%;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 0;}
+  html:not(.js-ready):not(.js-booting) .hamburger{display:none!important;}
 }
 .cm-btn{font-family:inherit;}
 
