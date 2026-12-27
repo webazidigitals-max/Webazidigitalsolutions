@@ -239,6 +239,7 @@
       let activeSplit = null;
       let refreshTimer = 0;
       let setupVersion = 0;
+      let lastSmallScreen = window.matchMedia('(max-width:760px)').matches;
       const calcCounter = {value:0};
       function cleanup(){
         if(activeSplit){try{activeSplit.revert();}catch(_){} activeSplit=null;}
@@ -327,7 +328,10 @@
         }
       }
       window.webaziMotionCleanup = function(){setupVersion++;cleanup();};
-      window.webaziMotionRefresh = setupPage;
+      const runPageSetup = ()=>setupPage().catch(error=>{
+        if(window.console && console.info) console.info('Webazi page motion skipped:',error.message);
+      });
+      window.webaziMotionRefresh = runPageSetup;
       window.webaziAnimateFaq = function(panel){
         gsap.killTweensOf(panel);
         gsap.fromTo(panel,{height:0,opacity:0},{height:'auto',opacity:1,duration:.34,ease:'power2.out',clearProps:'height'});
@@ -371,9 +375,15 @@
         };
       }
 
-      setupPage();
+      runPageSetup();
       window.addEventListener('resize',()=>{
-        if(ScrollTrigger) ScrollTrigger.refresh();
+        const nextSmallScreen=window.matchMedia('(max-width:760px)').matches;
+        if(nextSmallScreen!==lastSmallScreen){
+          lastSmallScreen=nextSmallScreen;
+          runPageSetup();
+        }else if(ScrollTrigger){
+          ScrollTrigger.refresh();
+        }
       },{passive:true});
     }catch(error){
       // Fail open: the original page remains visible and usable without motion libraries.
