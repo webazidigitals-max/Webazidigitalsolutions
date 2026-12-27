@@ -271,8 +271,15 @@
           const heroTitle = page.querySelector('.hero-content h1');
           if(heroTitle && SplitText){
             try{
-              activeSplit = SplitText.create(heroTitle,{type:'lines',linesClass:'hero-line',aria:'auto'});
-              gsap.from(activeSplit.lines,{yPercent:105,opacity:0,duration:.72,stagger:.075,ease:'power3.out',delay:.08});
+              activeSplit = SplitText.create(heroTitle,{
+                type:'lines',
+                linesClass:'hero-line',
+                aria:'auto',
+                autoSplit:true,
+                onSplit(self){
+                  return gsap.from(self.lines,{yPercent:105,opacity:0,duration:.72,stagger:.075,ease:'power3.out',delay:.08});
+                }
+              });
             }catch(_){}
           }
           const heroArt = page.querySelector('.hero-motion-art');
