@@ -62,6 +62,7 @@ nav.is-compact .logo-icon{width:36px;height:36px;}
 .ptab-btn[aria-selected="true"]{box-shadow:0 7px 18px rgba(255,107,0,.18);}
 .tp[role="tabpanel"]{min-width:0;}
 .fq{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:var(--text);font-family:inherit;text-align:left;line-height:1.5;}
+.fq:disabled{opacity:1;cursor:default;}
 .fq:focus-visible{outline:3px solid var(--orange);outline-offset:-3px;border-radius:10px;}
 .fanswer[hidden]{display:none!important;}
 .fanswer{overflow:hidden;}
