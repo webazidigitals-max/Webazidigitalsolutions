@@ -239,9 +239,6 @@
       let activeSplit = null;
       let refreshTimer = 0;
       let setupVersion = 0;
-      const isSmallScreen = window.matchMedia('(max-width:760px)').matches;
-      const revealDistance = isSmallScreen ? 10 : 18;
-      const revealDuration = isSmallScreen ? .42 : .56;
       const calcCounter = {value:0};
       function cleanup(){
         if(activeSplit){try{activeSplit.revert();}catch(_){} activeSplit=null;}
@@ -259,8 +256,12 @@
         if(page.querySelector('.hero-content h1')&&!SplitText) await ensurePlugin('SplitText','SplitText.min.js');
         if(page.id==='page-pricing'&&!Flip) await ensurePlugin('Flip','Flip.min.js');
         if(token!==setupVersion||document.querySelector('.page.active')!==page) return;
+        const isSmallScreen = window.matchMedia('(max-width:760px)').matches;
+        const revealDistance = isSmallScreen ? 10 : 18;
+        const revealDuration = isSmallScreen ? .42 : .56;
         activeContext = gsap.context(()=>{
-          const revealTargets = page.querySelectorAll('.card,.pstep,.tc,.bc,.vc,.gc,.service-page-link,.pcard,.booking-box,.tracker-box,.tp.active .price-card');
+          const revealTargets = Array.from(page.querySelectorAll('.card,.pstep,.tc,.bc,.vc,.gc,.service-page-link,.pcard,.booking-box,.tracker-box,.tp.active .price-card'))
+            .filter(item=>item.getClientRects().length>0&&!item.closest('.tp:not(.active),.contact-panel:not(.show)'));
           revealTargets.forEach((item,index)=>{
             gsap.fromTo(item,{y:revealDistance,autoAlpha:0},{
               y:0,autoAlpha:1,duration:revealDuration,delay:Math.min(index*.025,.15),ease:'power2.out',
