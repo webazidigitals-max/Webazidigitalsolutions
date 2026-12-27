@@ -1,5 +1,6 @@
 import { readFile, readdir, access } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
+import { Script } from 'node:vm';
 
 const root = process.cwd();
 const output = join(root, 'site-dist');
@@ -136,6 +137,16 @@ if (/<video\b[^>]*\bautoplay/i.test(homepage)) errors.push('The intro video must
 if (/preload=["']auto["']/i.test(homepage)) errors.push('The intro video must not preload automatically.');
 if (!/id=["']introVideo["'][^>]*preload=["']none["']/i.test(homepage)) errors.push('The optional intro video must use preload=none.');
 if (!homepage.includes("document.documentElement.classList.add('js-ready')")) errors.push('The page system must enable hidden page panels only after the original site script is ready.');
+if (motionJs) {
+  try { new Script(motionJs, { filename: 'assets/js/webazi-motion.js' }); }
+  catch (error) { errors.push(`Motion controller JavaScript syntax error: ${error.message}`); }
+  if (!motionJs.includes("ensurePlugin('SplitText'") || !motionJs.includes("ensurePlugin('Flip'")) errors.push('SplitText and Flip must load only on pages that use them.');
+}
+const inlineScripts = [...homepage.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*\btype=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/gi)];
+for (const [index, match] of inlineScripts.entries()) {
+  try { new Script(match[1], { filename: `index.html:inline-script-${index + 1}` }); }
+  catch (error) { errors.push(`Inline JavaScript syntax error in index.html: ${error.message}`); }
+}
 for (const staleLabel of ['Open WhatsApp Chat', 'Request Call Back via WhatsApp', 'Confirm Booking via WhatsApp', 'Chat with us on WhatsApp', 'Chat on WhatsApp']) {
   if (homepage.includes(staleLabel)) errors.push(`index.html: outdated contact CTA label remains: ${staleLabel}.`);
 }
