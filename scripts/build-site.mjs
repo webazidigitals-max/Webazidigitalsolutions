@@ -133,6 +133,27 @@ const requestServiceByFile = new Map([
   ['blog/mpesa-ecommerce-website-kenya.html', 'M-Pesa Integration'],
 ]);
 
+// Inject one shared cookie-consent interface into every public page.
+const consentBootstrap = `<script id="webazi-consent-default">
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+  window.gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
+</script>`;
+const consentStylesheet = '<link rel="stylesheet" href="/assets/css/webazi-cookie-consent.css">';
+const consentMarkup = `<aside id="webazi-cookie-banner" role="dialog" aria-label="Cookie preferences" aria-live="polite" hidden>
+  <p>We use essential cookies to keep this website working. With your permission, analytics cookies help us understand how visitors use Webazi. <a href="https://www.webazi.co.ke/#page-privacy">Read our privacy notice</a></p>
+  <div class="webazi-cookie-actions">
+    <button id="webazi-cookie-accept" type="button">Accept analytics</button>
+    <button id="webazi-cookie-reject" type="button">Reject optional</button>
+  </div>
+</aside>
+<button id="webazi-cookie-settings" type="button" hidden aria-label="Open cookie settings">Cookie settings</button>`;
+function removeAssetTag(markup, tag, asset) {
+  // Asset names contain only URL-safe characters; escape dots before building the tag matcher.
+  const escapedAsset = asset.replaceAll('.', '\\.');
+  const pattern = new RegExp('<' + tag + '\\b[^>]*' + escapedAsset + '[^>]*>(?:\\s*</' + tag + '>)?', 'gi');
+  return markup.replace(pattern, '');
+}
 // Route website enquiry and quote CTAs into the no-login request form instead of WhatsApp.
 async function processPublicHtml(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -148,9 +169,17 @@ async function processPublicHtml(directory) {
     const relativePath = filePath.slice(siteDist.length + 1).replaceAll('\\', '/');
     const requestService = requestServiceByFile.get(relativePath) || 'Other';
     const requestHref = `/request?service=${encodeURIComponent(requestService)}`;
-    const updated = html
+    let cleanHtml = html
+      .replace(/<!--\s*COOKIE BAR\s*-->[\s\S]*?<!--\s*TOP BAR\s*-->/i, '<!-- TOP BAR -->')
+      .replace(/<section\b[^>]*id=["']webazi-cookie-banner["'][^>]*>[\s\S]*?<\/section>/gi, '')
+      .replace(/<button\b[^>]*id=["']webazi-cookie-settings["'][^>]*>[\s\S]*?<\/button>/gi, '');
+    cleanHtml = removeAssetTag(cleanHtml, 'script', 'webazi-cookie-consent.js');
+    cleanHtml = removeAssetTag(cleanHtml, 'link', 'webazi-cookie-consent.css');
+    cleanHtml = removeAssetTag(cleanHtml, 'script', 'webazi-site-motion.js');
+    cleanHtml = removeAssetTag(cleanHtml, 'script', 'webazi-seasonal.js');
+    const updated = cleanHtml
 .replace(/<link\b[^>]*fonts\.googleapis\.com[^>]*>/gi, '')
-.replace('</head>', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">\n' + enquiryStyles + '\n<link rel="stylesheet" href="/assets/css/webazi-experience.css">\n<link rel="stylesheet" href="/assets/css/webazi-clarity.css">\n</head>')
+.replace('</head>', consentBootstrap + '\n' + consentStylesheet + '\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">\n' + enquiryStyles + '\n<link rel="stylesheet" href="/assets/css/webazi-experience.css">\n<link rel="stylesheet" href="/assets/css/webazi-clarity.css">\n</head>')
       // Route every public WhatsApp destination to the shared Webazi request form.
       .replace(/https?:\/\/(?:api\.)?whatsapp\.com\/send\?[^\s"'`<>]*/gi, requestHref)
       .replace(/https?:\/\/wa\.me\/[^\s"'`<>]*/gi, requestHref)
@@ -167,9 +196,8 @@ async function processPublicHtml(directory) {
       .replaceAll('Get This Quote on WhatsApp', 'Request This Quote')
       .replaceAll('Confirm Booking via WhatsApp', 'Confirm Booking')
       .replaceAll('Request Call Back via WhatsApp', 'Request a Call Back')
-      // The homepage owns the single consent interface and Consent Mode implementation.
-      // Do not inject a second consent banner or load the legacy consent manager on generated pages.
-      .replace('</body>', '<script defer src="/assets/js/webazi-site-motion.js"></script>\n<script defer src="/assets/js/webazi-seasonal.js"></script>\n</body>');
+      // Inject the shared consent interface once, after removing any stale copies above.
+      .replace('</body>', consentMarkup + '\n<script defer src="/assets/js/webazi-cookie-consent.js"></script>\n<script defer src="/assets/js/webazi-site-motion.js"></script>\n<script defer src="/assets/js/webazi-seasonal.js"></script>\n</body>');
     if (updated !== html) await writeFile(filePath, updated, 'utf8');
   }
 }

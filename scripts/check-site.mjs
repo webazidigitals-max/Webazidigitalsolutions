@@ -138,22 +138,46 @@ const requestNoindex = vercel.headers?.some((rule) => rule.source === '/request'
 if (!requestNoindex) errors.push('The /request route must send X-Robots-Tag: noindex.');
 
 const allPublicHtml = (await htmlFiles(output)).filter((file) => !file.startsWith('admin/'));
+const consentJs = await readFile(join(output, 'assets/js/webazi-cookie-consent.js'), 'utf8').catch(() => '');
+const count = (value, pattern) => [...value.matchAll(pattern)].length;
+if (!consentJs) errors.push('The shared Webazi analytics consent manager JavaScript is missing.');
+if (consentJs && !consentJs.includes("analytics_storage: accepted ? 'granted' : 'denied'")) errors.push('Analytics consent must remain denied unless the visitor accepts.');
+if (consentJs && !consentJs.includes("window.localStorage.getItem(CONSENT_KEY)")) errors.push('Analytics consent choice must persist between visits.');
+if (consentJs && !consentJs.includes('https://www.googletagmanager.com/gtm.js?id=')) errors.push('GTM must be loaded dynamically only after analytics consent.');
+try { if (consentJs) new Script(consentJs, { filename: 'assets/js/webazi-cookie-consent.js' }); }
+catch (error) { errors.push(`Analytics consent manager JavaScript syntax error: ${error.message}`); }
+
 for (const file of allPublicHtml) {
   const html = await readFile(join(output, file), 'utf8');
-  if (!html.includes('/assets/js/webazi-cookie-consent.js')) errors.push(`${file}: privacy-first analytics consent manager is missing.`);
-  if (!html.includes('/assets/css/webazi-cookie-consent.css')) errors.push(`${file}: analytics consent banner styles are missing.`);
-  if (!html.includes('id="webazi-cookie-banner"') || !html.includes('id="webazi-cookie-settings"')) errors.push(`${file}: analytics consent and preference controls are missing.`);
+  const bannerCount = count(html, /id="webazi-cookie-banner"/g);
+  const settingsCount = count(html, /id="webazi-cookie-settings"/g);
+  const occurrences = (value, needle) => value.split(needle).length - 1;
+  const consentScriptCount = occurrences(html, 'src="/assets/js/webazi-cookie-consent.js"');
+  const consentStyleCount = occurrences(html, 'href="/assets/css/webazi-cookie-consent.css"');
+  const acceptCount = occurrences(html, 'id="webazi-cookie-accept"');
+  const rejectCount = occurrences(html, 'id="webazi-cookie-reject"');
+  const bootstrapCount = count(html, /id="webazi-consent-default"/g);
+  if (bannerCount !== 1) errors.push(`${file}: expected exactly one cookie notice; found ${bannerCount}.`);
+  if (settingsCount !== 1) errors.push(`${file}: expected exactly one persistent Cookie settings control; found ${settingsCount}.`);
+  if (acceptCount !== 1 || rejectCount !== 1) errors.push(`${file}: expected exactly one Accept analytics and one Reject optional button.`);
+  if (consentScriptCount !== 1) errors.push(`${file}: expected exactly one shared consent manager script; found ${consentScriptCount}.`);
+  if (consentStyleCount !== 1) errors.push(`${file}: expected exactly one shared consent stylesheet; found ${consentStyleCount}.`);
+  if (bootstrapCount !== 1) errors.push(`${file}: expected exactly one Consent Mode default bootstrap; found ${bootstrapCount}.`);
+  if (html.includes('Help us improve Webazi') || html.includes('Allow analytics') || html.includes('We use optional Google Analytics')) errors.push(`${file}: legacy duplicate cookie notice copy remains.`);
+  if (html.includes('id="cookieBar"') || html.includes('id="cookieSettings"')) errors.push(`${file}: legacy consent controls remain.`);
   if (html.includes('https://www.googletagmanager.com/gtm.js?id=GTM-NPQRHP2W')) errors.push(`${file}: GTM must load only through the consent manager, not directly in page HTML.`);
   if (html.includes('GTM-TXLG57TV')) errors.push(`${file}: obsolete GTM-TXLG57TV container must not be installed.`);
   if ((html.includes("gtag('config'") || html.includes('gtag("config"')) && html.includes('G-2VQ1946WP6')) errors.push(`${file}: GA4 must be configured through GTM, not loaded a second time directly.`);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+  if (duplicateIds.length) errors.push(`${file}: duplicate HTML IDs: ${duplicateIds.join(', ')}.`);
+  const stylesheetHrefs = [...html.matchAll(/<link\b[^>]*>/gi)].map((match) => attrs(match[0])).filter((a) => (a.rel || '').toLowerCase() === 'stylesheet').map((a) => a.href).filter(Boolean);
+  const repeatedStylesheets = [...new Set(stylesheetHrefs.filter((href, index) => stylesheetHrefs.indexOf(href) !== index))];
+  if (repeatedStylesheets.length) errors.push(`${file}: duplicate stylesheet references: ${repeatedStylesheets.join(', ')}.`);
+  const scriptSources = [...html.matchAll(/<script\b[^>]*>/gi)].map((match) => attrs(match[0]).src).filter(Boolean);
+  const repeatedScripts = [...new Set(scriptSources.filter((src, index) => scriptSources.indexOf(src) !== index))];
+  if (repeatedScripts.length) errors.push(`${file}: duplicate script references: ${repeatedScripts.join(', ')}.`);
 }
-const consentJs = await readFile(join(output, 'assets/js/webazi-cookie-consent.js'), 'utf8').catch(() => '');
-if (!consentJs) errors.push('The Webazi analytics consent manager JavaScript is missing.');
-if (consentJs && !consentJs.includes("analytics_storage: 'denied'")) errors.push('Analytics consent must default to denied.');
-if (consentJs && !consentJs.includes("window.localStorage.getItem(CONSENT_KEY)")) errors.push('Analytics consent choice must persist between visits.');
-if (consentJs && !consentJs.includes("script.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID")) errors.push('GTM must be loaded dynamically only after analytics consent.');
-try { if (consentJs) new Script(consentJs, { filename: 'assets/js/webazi-cookie-consent.js' }); }
-catch (error) { errors.push(`Analytics consent manager JavaScript syntax error: ${error.message}`); }
 const adminHtmlFiles = await htmlFiles(join(output, 'admin'));
 for (const file of adminHtmlFiles) {
   const html = await readFile(join(output, 'admin', file), 'utf8');
@@ -201,7 +225,11 @@ for (const file of allPublicHtml) {
 }
 
 const homepage = await readFile(join(output, 'index.html'), 'utf8').catch(() => '');
-if (!homepage.includes('Google Analytics 4') || !homepage.includes('Cookie settings') || !homepage.includes('Reject optional')) errors.push('Privacy policy must disclose GA4 analytics and explain visitor consent controls.');
+if (!homepage.includes('Google Analytics 4') || !homepage.includes('Cookie settings') || !homepage.includes('Reject optional') || !homepage.includes('We use essential cookies to keep this website working')) errors.push('Privacy policy and the single visitor consent interface must disclose GA4 and explain consent controls.');
+const faqButtons = [...homepage.matchAll(/<button\\b[^>]*class=["'][^"']*\\bfq\\b[^"']*["'][^>]*>/gi)].map((match) => match[0]);
+if (!faqButtons.length || faqButtons.some((button) => /\\bdisabled(?:\\s|>|=)/i.test(button))) errors.push('Homepage FAQ controls must exist and must not be disabled.');
+if (!homepage.includes("panel.style.display='block'") || !homepage.includes("panel.style.display='none'")) errors.push('Homepage FAQ panels must be explicitly shown and hidden when toggled.');
+if (!homepage.includes("client.from('agency_enquiries').insert") || !homepage.includes('id="nl-status"') || !homepage.includes('aria-live="polite"')) errors.push('Newsletter registration must save to the enquiry inbox and provide an accessible result message.');
 const siteMotionJs = await readFile(join(output, 'assets/js/webazi-site-motion.js'), 'utf8').catch(() => '');
 if (siteMotionJs) {
   try { new Script(siteMotionJs, { filename: 'assets/js/webazi-site-motion.js' }); }
