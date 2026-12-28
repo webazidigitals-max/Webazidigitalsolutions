@@ -150,7 +150,7 @@ async function processPublicHtml(directory) {
     const requestHref = `/request?service=${encodeURIComponent(requestService)}`;
     const updated = html
 .replace(/<link\b[^>]*fonts\.googleapis\.com[^>]*>/gi, '')
-.replace('</head>', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">\n' + enquiryStyles + '\n<link rel="stylesheet" href="/assets/css/webazi-experience.css">\n<link rel="stylesheet" href="/assets/css/webazi-clarity.css">\n<link rel="stylesheet" href="/assets/css/webazi-cookie-consent.css">\n</head>')
+.replace('</head>', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">\n' + enquiryStyles + '\n<link rel="stylesheet" href="/assets/css/webazi-experience.css">\n<link rel="stylesheet" href="/assets/css/webazi-clarity.css">\n</head>')
       // Route every public WhatsApp destination to the shared Webazi request form.
       .replace(/https?:\/\/(?:api\.)?whatsapp\.com\/send\?[^\s"'`<>]*/gi, requestHref)
       .replace(/https?:\/\/wa\.me\/[^\s"'`<>]*/gi, requestHref)
@@ -167,7 +167,9 @@ async function processPublicHtml(directory) {
       .replaceAll('Get This Quote on WhatsApp', 'Request This Quote')
       .replaceAll('Confirm Booking via WhatsApp', 'Confirm Booking')
       .replaceAll('Request Call Back via WhatsApp', 'Request a Call Back')
-      .replace('</body>', '<section id="webazi-cookie-banner" role="region" aria-labelledby="webazi-cookie-title" hidden><h2 id="webazi-cookie-title">Help us improve Webazi</h2><p>We use optional Google Analytics to understand how visitors use this website and improve its pages. Analytics stays off unless you allow it. You can change your choice at any time in Cookie settings. <a href="/#page-privacy">Read our privacy policy</a>.</p><div class="webazi-cookie-actions"><button id="webazi-cookie-accept" type="button">Allow analytics</button><button id="webazi-cookie-reject" type="button">Reject optional</button></div></section>\n<button id="webazi-cookie-settings" type="button" hidden>Cookie settings</button>\n<script defer src="/assets/js/webazi-cookie-consent.js"></script>\n<script defer src="/assets/js/webazi-site-motion.js"></script>\n<script defer src="/assets/js/webazi-seasonal.js"></script>\n</body>');
+      // The homepage owns the single consent interface and Consent Mode implementation.
+      // Do not inject a second consent banner or load the legacy consent manager on generated pages.
+      .replace('</body>', '<script defer src="/assets/js/webazi-site-motion.js"></script>\n<script defer src="/assets/js/webazi-seasonal.js"></script>\n</body>');
     if (updated !== html) await writeFile(filePath, updated, 'utf8');
   }
 }
