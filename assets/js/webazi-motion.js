@@ -261,11 +261,11 @@
         const revealDistance = isSmallScreen ? 10 : 18;
         const revealDuration = isSmallScreen ? .42 : .56;
         activeContext = gsap.context(()=>{
-          const revealTargets = Array.from(page.querySelectorAll('.card,.pstep,.tc,.bc,.vc,.gc,.service-page-link,.pcard,.booking-box,.tracker-box,.tp.active .price-card'))
+          const revealTargets = Array.from(page.querySelectorAll('.card,.pstep,.tc,.bc,.vc,.gc,.service-page-link,.pcard,.case-study,.home-overview-visual,.home-overview-copy,.booking-box,.tracker-box,.tp.active .price-card'))
             .filter(item=>item.getClientRects().length>0&&!item.closest('.tp:not(.active),.contact-panel:not(.show)'));
           revealTargets.forEach((item,index)=>{
             gsap.fromTo(item,{y:revealDistance,autoAlpha:0},{
-              y:0,autoAlpha:1,duration:revealDuration,delay:Math.min(index*.025,.15),ease:'power2.out',
+              y:0,autoAlpha:1,duration:revealDuration,delay:Math.min(index*.045,.27),ease:'power2.out',
               scrollTrigger: ScrollTrigger ? {id:'webazi-reveal-'+index,trigger:item,start:'top 91%',once:true} : undefined
             });
           });
@@ -284,18 +284,6 @@
               });
             }catch(_){}
           }
-          const heroArt = page.querySelector('.hero-motion-art');
-          if(heroArt){
-            heroArt.querySelectorAll('.hero-orbit').forEach((path,index)=>{
-              try{
-                const length=path.getTotalLength();
-                gsap.set(path,{strokeDasharray:length,strokeDashoffset:length});
-                gsap.to(path,{strokeDashoffset:0,duration:1.5,delay:index*.12,ease:'power2.out'});
-              }catch(_){}
-            });
-            gsap.fromTo(heroArt.querySelectorAll('.hero-node'),{scale:.6,opacity:0,transformOrigin:'50% 50%'},{scale:1,opacity:1,duration:.55,stagger:.12,delay:.45,ease:'back.out(1.6)'});
-          }
-
           const supportStat = Array.from(page.querySelectorAll('.hero-stats .stat-number')).find(node=>/^30\s+Days$/i.test(node.textContent.trim()));
           if(supportStat && ScrollTrigger){
             const counter={value:0};

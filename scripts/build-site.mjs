@@ -114,6 +114,25 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
 </style>
 `;
 
+// Preserve the visitor's service intent when replacing legacy WhatsApp links with the public request form.
+const requestServiceByFile = new Map([
+  ['index.html', 'Other'],
+  ['web-design.html', 'Web Design'],
+  ['seo-services.html', 'SEO Services'],
+  ['digital-marketing.html', 'Digital Marketing'],
+  ['graphic-design.html', 'Graphic Design'],
+  ['rental-management.html', 'Rental Management System'],
+  ['pricing.html', 'Other'],
+  ['blog/index.html', 'Other'],
+  ['blog/website-design-cost-kenya.html', 'Web Design'],
+  ['blog/how-to-get-business-on-google-kenya.html', 'SEO Services'],
+  ['blog/seo-cost-and-results-kenya.html', 'SEO Services'],
+  ['blog/digital-marketing-small-business-kenya.html', 'Digital Marketing'],
+  ['blog/online-marketing-platforms-kenya.html', 'Digital Marketing'],
+  ['blog/graphic-design-services-kenya.html', 'Graphic Design'],
+  ['blog/mpesa-ecommerce-website-kenya.html', 'M-Pesa Integration'],
+]);
+
 // Route website enquiry and quote CTAs into the no-login request form instead of WhatsApp.
 async function processPublicHtml(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -125,12 +144,18 @@ async function processPublicHtml(directory) {
     }
     if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
     const html = await readFile(filePath, 'utf8');
+    // Analytics is consent-gated by the consent manager appended below.
+    const relativePath = filePath.slice(siteDist.length + 1).replaceAll('\\', '/');
+    const requestService = requestServiceByFile.get(relativePath) || 'Other';
+    const requestHref = `/request?service=${encodeURIComponent(requestService)}`;
     const updated = html
-      .replace('</head>', enquiryStyles + '\n</head>')
+.replace(/<link\b[^>]*fonts\.googleapis\.com[^>]*>/gi, '')
+.replace('</head>', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">\n' + enquiryStyles + '\n<link rel="stylesheet" href="/assets/css/webazi-experience.css">\n<link rel="stylesheet" href="/assets/css/webazi-clarity.css">\n<link rel="stylesheet" href="/assets/css/webazi-cookie-consent.css">\n</head>')
       // Route every public WhatsApp destination to the shared Webazi request form.
-      .replace(/https?:\/\/(?:api\.)?whatsapp\.com\/send\?[^\s"'`<>]*/gi, '/request')
-      .replace(/https?:\/\/wa\.me\/[^\s"'`<>]*/gi, '/request')
-      .replace(/whatsapp:\/\/send\?[^\s"'`<>]*/gi, '/request')
+      .replace(/https?:\/\/(?:api\.)?whatsapp\.com\/send\?[^\s"'`<>]*/gi, requestHref)
+      .replace(/https?:\/\/wa\.me\/[^\s"'`<>]*/gi, requestHref)
+      .replace(/whatsapp:\/\/send\?[^\s"'`<>]*/gi, requestHref)
+      .replace(/href=["']\/request["']/gi, `href="${requestHref}"`)
       .replaceAll('fab fa-whatsapp', 'fas fa-comment-dots')
       .replaceAll('fa-whatsapp', 'fa-comment-dots')
       .replaceAll('fab fa-comment-dots', 'fas fa-comment-dots')
@@ -141,7 +166,8 @@ async function processPublicHtml(directory) {
       .replaceAll('Order via WhatsApp', 'Send Enquiry')
       .replaceAll('Get This Quote on WhatsApp', 'Request This Quote')
       .replaceAll('Confirm Booking via WhatsApp', 'Confirm Booking')
-      .replaceAll('Request Call Back via WhatsApp', 'Request a Call Back');
+      .replaceAll('Request Call Back via WhatsApp', 'Request a Call Back')
+      .replace('</body>', '<section id="webazi-cookie-banner" role="region" aria-labelledby="webazi-cookie-title" hidden><h2 id="webazi-cookie-title">Help us improve Webazi</h2><p>We use optional Google Analytics to understand how visitors use this website and improve its pages. Analytics stays off unless you allow it. You can change your choice at any time in Cookie settings. <a href="/#page-privacy">Read our privacy policy</a>.</p><div class="webazi-cookie-actions"><button id="webazi-cookie-accept" type="button">Allow analytics</button><button id="webazi-cookie-reject" type="button">Reject optional</button></div></section>\n<button id="webazi-cookie-settings" type="button" hidden>Cookie settings</button>\n<script defer src="/assets/js/webazi-cookie-consent.js"></script>\n<script defer src="/assets/js/webazi-site-motion.js"></script>\n<script defer src="/assets/js/webazi-seasonal.js"></script>\n</body>');
     if (updated !== html) await writeFile(filePath, updated, 'utf8');
   }
 }
