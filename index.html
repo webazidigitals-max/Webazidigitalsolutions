@@ -2,6 +2,12 @@
 <html lang="en-KE" data-theme="dark">
 <head>
 <script>
+  // Consent Mode defaults must be set before any Google tag initialises.
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+  window.gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",functionality_storage:"granted",security_storage:"granted",wait_for_update:500});
+</script>
+<script>
   document.documentElement.classList.add('js-booting');
   window.setTimeout(function(){
     if(!document.documentElement.classList.contains('js-ready')) document.documentElement.classList.remove('js-booting');
@@ -641,6 +647,7 @@ button,input,select,textarea{max-width:100%}
     <button type="button" onclick="declineCookie()" style="min-height:44px;padding:10px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;">Reject optional</button>
   </div>
 </div>
+<button id="cookieSettings" type="button" hidden onclick="showCookieSettings()" aria-label="Open cookie settings" style="position:fixed;right:18px;bottom:18px;z-index:9989;min-height:42px;padding:10px 16px;border:1px solid rgba(255,255,255,.25);border-radius:24px;background:var(--navy);color:#fff;font:600 .78rem Inter,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.25);cursor:pointer;">Cookie settings</button>
 <!-- TOP BAR -->
 <div class="topbar">
   <div>
@@ -1606,9 +1613,9 @@ button,input,select,textarea{max-width:100%}
       <h3 style="color:var(--text);margin:24px 0 10px;font-size:1rem;">How We Use Your Information</h3>
       <p style="margin-bottom:16px;">We use your information solely to respond to enquiries, deliver requested services, send project updates, and — with consent — share occasional marketing updates via email or WhatsApp.</p>
       <h3 style="color:var(--text);margin:24px 0 10px;font-size:1rem;">Cookies and Website Analytics</h3>
-      <p style="margin-bottom:16px;">This website uses essential browser storage for basic site functions. Optional analytics are off by default. If you select “Allow analytics” in the cookie notice, we load Google Analytics 4 through Google Tag Manager to understand page visits, browser and device information, general interactions and approximate visitor location so we can improve the website. Google Analytics may use first-party cookies such as <code>_ga</code> and related <code>_ga_*</code> cookies. Their default expiry is up to two years, although the actual lifetime can be shortened by browser privacy limits or changed in Google Analytics settings. The analytics setup does not enable Google advertising personalisation.</p>
+      <p style="margin-bottom:16px;">This website uses essential browser storage for basic site functions. Optional analytics are off by default. If you select “Accept analytics” in the cookie notice, we load Google Analytics 4 through Google Tag Manager to understand page visits, browser and device information, general interactions and approximate visitor location so we can improve the website. Google Analytics may use first-party cookies such as <code>_ga</code> and related <code>_ga_*</code> cookies. Their default expiry is up to two years, although the actual lifetime can be shortened by browser privacy limits or changed in Google Analytics settings. The analytics setup does not enable Google advertising personalisation.</p>
       <p style="margin-bottom:16px;">Google receives and processes analytics information under its applicable terms and privacy policies. Information may be processed outside Kenya; we take the applicable data-protection requirements and safeguards into account when using service providers. For more information, see <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--orange);">Google’s Privacy Policy</a>.</p>
-      <p style="margin-bottom:16px;">You can choose “Allow analytics” or “Reject optional” in the cookie notice. Rejecting optional analytics does not prevent you from using the website. You can change your choice later using the “Cookie settings” control, or clear this website’s browser storage to be asked again. Your browser also provides controls for deleting cookies.</p>
+      <p style="margin-bottom:16px;">You can choose “Accept analytics” or “Reject optional” in the cookie notice. Rejecting optional analytics does not prevent you from using the website. You can change your choice later using the “Cookie settings” control, or clear this website’s browser storage to be asked again. Your browser also provides controls for deleting cookies.</p>
       <h3 style="color:var(--text);margin:24px 0 10px;font-size:1rem;">Data Protection</h3>
       <p style="margin-bottom:16px;">We do not sell, rent, or share your personal data with third parties for marketing purposes. Your information is stored securely and only accessed by authorised personnel.</p>
       <h3 style="color:var(--text);margin:24px 0 10px;font-size:1rem;">Your Rights</h3>
@@ -1982,15 +1989,6 @@ const WEBAZI_GTM_ID='GTM-NPQRHP2W';
 const WEBAZI_CONSENT_KEY='webazi_consent_v2';
 window.dataLayer=window.dataLayer||[];
 window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
-gtag('consent','default',{
-  analytics_storage:'denied',
-  ad_storage:'denied',
-  ad_user_data:'denied',
-  ad_personalization:'denied',
-  functionality_storage:'granted',
-  security_storage:'granted',
-  wait_for_update:500
-});
 function loadWebaziTagManager(){
   if(document.querySelector('script[data-webazi-gtm]')) return;
   window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
@@ -2020,10 +2018,18 @@ function saveWebaziConsent(choice){
   }
   applyWebaziConsent(choice);
   const banner=document.getElementById('cookieBar');
+  const settings=document.getElementById('cookieSettings');
   if(banner) banner.hidden=true;
+  if(settings) settings.hidden=false;
 }
 function acceptCookie(){saveWebaziConsent('accepted');}
 function declineCookie(){saveWebaziConsent('declined');}
+function showCookieSettings(){
+  const banner=document.getElementById('cookieBar');
+  const settings=document.getElementById('cookieSettings');
+  if(settings) settings.hidden=true;
+  if(banner) banner.hidden=false;
+}
 (function initialiseWebaziConsent(){
   let choice=null;
   try{
@@ -2040,11 +2046,15 @@ function declineCookie(){saveWebaziConsent('declined');}
   }
   if(choice==='accepted'||choice==='declined'){
     applyWebaziConsent(choice);
+    const settings=document.getElementById('cookieSettings');
+    if(settings) settings.hidden=false;
     return;
   }
   window.setTimeout(()=>{
     const banner=document.getElementById('cookieBar');
     if(banner) banner.hidden=false;
+    const settings=document.getElementById('cookieSettings');
+    if(settings) settings.hidden=true;
   },900);
 })();
 
