@@ -33,7 +33,7 @@ const fields: Record<Exclude<Section, 'Overview'>, Field[]> = {
   Services: [{key:'name',label:'Service name',required:true},{key:'category',label:'Category',required:true},{key:'starting_price_kes',label:'Starting price (KES)',type:'number'},{key:'active',label:'Visibility',type:'select',options:['Active','Inactive']},{key:'description',label:'Description',type:'textarea'}]
 };
 const defaults: Record<string, unknown> = { priority:'Normal', budget_kes:0, total_kes:0, starting_price_kes:0, active:'Active', issue_date:new Date().toISOString().slice(0,10) };
-const requestServices = ['Web Design', 'E-commerce Website', 'SEO Services', 'Digital Marketing', 'Graphic Design', 'M-Pesa Integration', 'Other'];
+const requestServices = ['Web Design', 'E-commerce Website', 'SEO Services', 'Digital Marketing', 'Graphic Design', 'Rental Management System', 'M-Pesa Integration', 'Other'];
 
 
 
