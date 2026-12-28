@@ -634,11 +634,11 @@ button,input,select,textarea{max-width:100%}
 <div id="scrollBar"></div>
 
 <!-- COOKIE BAR -->
-<div id="cookieBar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid var(--border);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;z-index:9990;flex-wrap:wrap;gap:12px;">
-  <p style="color:#ffffff;font-size:.82rem;margin:0;font-weight:500;"> We use cookies to enhance your experience. <a href="/#page-privacy" onclick="showPage('privacy');return false;" style="color:var(--orange);cursor:pointer;">Learn more</a></p>
-  <div style="display:flex;gap:10px;">
-    <button onclick="acceptCookie()" style="padding:8px 20px;border-radius:20px;border:none;background:var(--orange);color:var(--on-orange);font-family:'Inter',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;">Accept</button>
-    <button onclick="declineCookie()" style="padding:8px 20px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:none;color:rgba(255,255,255,.6);font-family:'Inter',sans-serif;font-size:.8rem;cursor:pointer;">Decline</button>
+<div id="cookieBar" hidden style="position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:1px solid var(--border);padding:16px 5%;display:flex;justify-content:space-between;align-items:center;z-index:9990;flex-wrap:wrap;gap:14px;box-shadow:0 -12px 36px rgba(0,0,0,.22);">
+  <p style="color:#ffffff;font-size:.84rem;line-height:1.6;margin:0;font-weight:500;max-width:680px;">We use essential cookies to keep this website working. With your permission, analytics cookies help us understand how visitors use Webazi. <a href="/#page-privacy" onclick="showPage('privacy');return false;" style="color:#8bdff0;text-decoration:underline;text-underline-offset:3px;">Read our privacy notice</a></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button type="button" onclick="acceptCookie()" style="min-height:44px;padding:10px 20px;border-radius:24px;border:1px solid var(--orange);background:var(--orange);color:#fff;font-family:'Inter',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;">Accept analytics</button>
+    <button type="button" onclick="declineCookie()" style="min-height:44px;padding:10px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-family:'Inter',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;">Reject optional</button>
   </div>
 </div>
 <!-- TOP BAR -->
@@ -849,8 +849,8 @@ button,input,select,textarea{max-width:100%}
   <section class="ecosystem-section" aria-labelledby="ecosystem-title">
     <div class="ecosystem-heading">
       <span class="ecosystem-kicker">THE WEBAZI ECOSYSTEM</span>
-      <h2 id="ecosystem-title">One connected system.<br/><em>Every digital possibility.</em></h2>
-      <p>From the first impression to the infrastructure beneath it, every part works together to help your business grow.</p>
+      <h2 id="ecosystem-title">Every digital service.<br/><em>One connected foundation.</em></h2>
+      <p>From brand identity and customer experiences to applications, payments and secure infrastructure, each service is designed to work as part of one dependable digital system.</p>
     </div>
     <div class="ecosystem-scene ecosystem-scene--3d" data-ecosystem-scene>
       <div class="ecosystem-scene-top"><span><i class="fas fa-circle-nodes" aria-hidden="true"></i> WEBAZI DIGITAL ECOSYSTEM</span></div>
@@ -1977,22 +1977,75 @@ function subscribeNL(){
   alert('Thank you for subscribing!');
   document.getElementById('nl-email').value='';
 }
-// ── COOKIE CONSENT ──
-function acceptCookie(){
-  localStorage.setItem('webazi_cookie','accepted');
-  document.getElementById('cookieBar').style.display='none';
+// ── COOKIE CONSENT + GOOGLE CONSENT MODE V2 ──
+const WEBAZI_GTM_ID='GTM-NPQRHP2W';
+const WEBAZI_CONSENT_KEY='webazi_consent_v2';
+window.dataLayer=window.dataLayer||[];
+window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+gtag('consent','default',{
+  analytics_storage:'denied',
+  ad_storage:'denied',
+  ad_user_data:'denied',
+  ad_personalization:'denied',
+  functionality_storage:'granted',
+  security_storage:'granted',
+  wait_for_update:500
+});
+function loadWebaziTagManager(){
+  if(document.querySelector('script[data-webazi-gtm]')) return;
+  window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+  const script=document.createElement('script');
+  script.async=true;
+  script.dataset.webaziGtm='true';
+  script.src='https://www.googletagmanager.com/gtm.js?id='+encodeURIComponent(WEBAZI_GTM_ID);
+  script.onerror=()=>console.error('Webazi analytics container could not be loaded.');
+  document.head.appendChild(script);
 }
-function declineCookie(){
-  localStorage.setItem('webazi_cookie','declined');
-  document.getElementById('cookieBar').style.display='none';
+function applyWebaziConsent(choice){
+  const analyticsGranted=choice==='accepted';
+  gtag('consent','update',{
+    analytics_storage:analyticsGranted?'granted':'denied',
+    ad_storage:'denied',
+    ad_user_data:'denied',
+    ad_personalization:'denied'
+  });
+  if(analyticsGranted) loadWebaziTagManager();
 }
-(function(){
-  if(!localStorage.getItem('webazi_cookie')){
-    setTimeout(()=>{
-      const cb=document.getElementById('cookieBar');
-      if(cb) cb.style.display='flex';
-    },2000);
+function saveWebaziConsent(choice){
+  try{
+    localStorage.setItem(WEBAZI_CONSENT_KEY,choice);
+    localStorage.setItem('webazi_cookie',choice==='accepted'?'accepted':'declined');
+  }catch(error){
+    console.warn('Webazi consent preference could not be saved in this browser.',error);
   }
+  applyWebaziConsent(choice);
+  const banner=document.getElementById('cookieBar');
+  if(banner) banner.hidden=true;
+}
+function acceptCookie(){saveWebaziConsent('accepted');}
+function declineCookie(){saveWebaziConsent('declined');}
+(function initialiseWebaziConsent(){
+  let choice=null;
+  try{
+    choice=localStorage.getItem(WEBAZI_CONSENT_KEY);
+    if(!choice){
+      const previousChoice=localStorage.getItem('webazi_cookie');
+      if(previousChoice==='accepted'||previousChoice==='declined'){
+        choice=previousChoice;
+        localStorage.setItem(WEBAZI_CONSENT_KEY,choice);
+      }
+    }
+  }catch(error){
+    console.warn('Webazi consent preference could not be read.',error);
+  }
+  if(choice==='accepted'||choice==='declined'){
+    applyWebaziConsent(choice);
+    return;
+  }
+  window.setTimeout(()=>{
+    const banner=document.getElementById('cookieBar');
+    if(banner) banner.hidden=false;
+  },900);
 })();
 
 

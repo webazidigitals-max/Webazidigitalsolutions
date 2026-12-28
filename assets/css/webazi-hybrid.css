@@ -134,11 +134,12 @@ html,body{font-family:var(--wbz-display)}
 .ecosystem-section:before,.ecosystem-section:after{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;right:0;height:180px}
 .ecosystem-section:before{top:0;background:linear-gradient(180deg,rgba(69,119,178,.055),transparent)}
 .ecosystem-section:after{bottom:0;background:linear-gradient(0deg,rgba(69,119,178,.045),transparent)}
-.ecosystem-heading{width:min(100%,1320px);margin:0 auto 32px}
-.ecosystem-kicker{color:#7bdce9;font:600 .65rem var(--wbz-mono);letter-spacing:.16em}
-.ecosystem-heading h2{margin:16px 0 14px;color:#f5f8ff;font:800 clamp(2.1rem,4.5vw,4.3rem)/1.02 var(--wbz-display);letter-spacing:-.06em}
+.ecosystem-heading{width:min(100%,1320px);margin:0 auto 36px}
+.ecosystem-kicker{color:#7bdce9;font:600 .68rem var(--wbz-mono);letter-spacing:.17em}
+.ecosystem-heading h2{max-width:980px;margin:16px 0 18px;color:#f5f8ff;font:800 clamp(2.35rem,5vw,4.65rem)/1.04 var(--wbz-display);letter-spacing:-.055em;text-wrap:balance}
 .ecosystem-heading h2 em{font-style:normal;color:#8bdff0}
-.ecosystem-heading p{max-width:570px;color:rgba(224,237,249,.66);font-size:.98rem;line-height:1.75}
+.ecosystem-heading p{max-width:680px;color:rgba(224,237,249,.76);font-size:clamp(.98rem,1.12vw,1.08rem);line-height:1.8;text-wrap:pretty}
+@media(max-width:640px){.ecosystem-heading{margin-bottom:26px}.ecosystem-heading h2{font-size:clamp(2.15rem,9vw,3.2rem);line-height:1.06}.ecosystem-heading p{font-size:.94rem}}
 .ecosystem-scene{position:relative;width:min(100%,1320px);margin:0 auto;border:1px solid rgba(133,193,229,.15);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(29,91,143,.22),transparent 48%),linear-gradient(145deg,rgba(12,29,54,.9),rgba(7,17,35,.94));box-shadow:0 30px 90px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.045);transform-style:preserve-3d;transition:transform .25s ease,border-color .25s}
 .ecosystem-scene-top,.ecosystem-scene-foot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;color:#9bb8d2;font:600 .58rem var(--wbz-mono);letter-spacing:.1em}
 .ecosystem-scene-top{border-bottom:1px solid rgba(133,193,229,.1)}
