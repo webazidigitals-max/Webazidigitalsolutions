@@ -40,7 +40,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
   const activeEdges = new Set();
   ecosystem.forEach(node => node.connections.forEach(id => activeEdges.add([node.id,id].sort().join(':'))));
 
-  let renderer, labelRenderer, composer, controls, scene, camera, resizeObserver, visibilityObserver;
+  let renderer, labelRenderer, composer, controls, scene, camera, resizeObserver, visibilityObserver, dustFar;
   let frameId = 0, visible = true, disposed = false, lastFrame = 0;
   let selectedId = 'core', hoveredId = null, pointerStart = null;
   let cameraTarget = new THREE.Vector3(0,0,0);
@@ -599,6 +599,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 
     updateSelection('core',false);
     root.classList.add('ecosystem-ready');
+    if (fallback) fallback.hidden=true;
     queueRender();
     if (reduceMotion) {
       /* One stable frame: no perpetual animation for reduced-motion visitors. */
